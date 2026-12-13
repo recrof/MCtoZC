@@ -139,6 +139,7 @@ static void list_dir(const char *path)
 {
 	lfs1_dir_t d;
 	struct lfs1_info info;
+	const char *dir = strcmp(path, "/") ? path : "";
 
 	if (lfs1_dir_open(&mc_lfs, &d, path) < 0) {
 		return;
@@ -148,9 +149,9 @@ static void list_dir(const char *path)
 			continue;
 		}
 		if (info.type == LFS1_TYPE_DIR) {
-			printk("    %s%s/\n", strcmp(path, "/") ? path : "", info.name);
+			printk("    %s/%s/\n", dir, info.name);
 		} else {
-			printk("    %s%s  (%u bytes)\n", strcmp(path, "/") ? path : "", info.name,
+			printk("    %s/%s  (%u bytes)\n", dir, info.name,
 			       (unsigned)info.size);
 		}
 	}
