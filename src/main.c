@@ -34,6 +34,7 @@
 #include <hal/nrf_power.h>
 
 #include "lfs1.h"
+#include "prefs_patch.h"
 
 /* Adafruit bootloader GPREGRET commands */
 #define DFU_MAGIC_OTA_RESET   0xA8  /* BLE OTA DFU ("AdaDFU" advertising) */
@@ -301,6 +302,19 @@ static int snapshot_meshcore(void)
 		if (i >= items[IT_PREFS].len || p[i] != '{') {
 			printk("WARNING: prefs.json does not look like JSON; copying it anyway "
 			       "(ZephCore falls back to defaults if it cannot parse it).\n");
+		}
+
+		/* MeshCore's gps.int and the missing "zc" markers would make ZephCore start
+		 * with the GPS on and a duty interval of 0 (always on). See prefs_patch.h. */
+		int n = prefs_json_patch(items[IT_PREFS].buf, items[IT_PREFS].len,
+					 items[IT_PREFS].cap);
+
+		if (n > 0) {
+			items[IT_PREFS].len = n;
+			printk("prefs.json: GPS settings adapted for ZephCore.\n");
+		} else {
+			printk("WARNING: could not adapt the GPS settings in prefs.json; ZephCore "
+			       "may start with the GPS on (check 'gps' and 'get gps duty').\n");
 		}
 	}
 	return 0;

@@ -29,7 +29,7 @@ MeshCore (Adafruit InternalFS, littlefs **v1**, 128 B blocks, 7×4 KB @ `0xED000
 | MeshCore | ZephCore | Note |
 |---|---|---|
 | `/_main.id` (also `/identity/_main.id`) | `_main.id` | pub‖prv, same layout. **Required**; nothing is touched without it |
-| `/prefs.json` (fallback `/config.json`) | `prefs.json` | same ConfigSerializer format; ZephCore-only keys default |
+| `/prefs.json` (fallback `/config.json`) | `prefs.json` | same ConfigSerializer format; ZephCore-only keys default. GPS adapted, see below |
 | `/com_prefs` (only if no JSON) | `prefs` | pre-1.17 binary prefs, ZephCore decodes + migrates on boot |
 | `/s_contacts` | `acl` | identical 136 B records, only the name differs |
 | `/regions2` | `regions2` | identical |
@@ -40,6 +40,13 @@ and compared byte-for-byte** before DFU is enabled. A write failure is retried 3
 while the log says so, the identity then exists only in RAM. In that state the log repeats the private
 key every 10 s as a `set prv.key <hex>` line: copy it, and after flashing ZephCore paste it on the USB
 console to restore the identity. It is printed only on this failure path.
+
+**GPS settings.** MeshCore's `gps.int` is its sensor poll rate (0 on a repeater), but ZephCore reads
+`gps.int` as the duty interval where 0 means always on; and a `prefs.json` without `"zc":{"gps_set":1}` makes
+ZephCore force the GPS on whatever `gps.en` says. The migrator therefore sets `gps.int` to MeshCore's
+`gps.period` when that is above 0 and otherwise removes `gps.int` (ZephCore then keeps its 48 h repeater default),
+and adds `"zc":{"gps_set":1,"pwr_sav_set":1}` so `gps.en` and the power-saving setting are kept as stored.
+A MeshCore node with the GPS on and `period` 0 (continuous) therefore gets the 48 h duty, never an accidental 0.
 
 If no MeshCore identity is found, **nothing is erased**; the board drops to UF2 DFU so you can reflash.
 The same happens on a MeshCore **companion** (any of `/contacts3`, `/channels2`, `/adv_blobs`,

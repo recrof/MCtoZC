@@ -20,6 +20,7 @@ project(mc_to_zc_migrator)
 
 target_sources(app PRIVATE
   src/main.c
+  src/prefs_patch.c
   src/lfs1/lfs1.c
   src/lfs1/lfs1_util.c
 )
