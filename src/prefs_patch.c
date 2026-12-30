@@ -40,6 +40,12 @@ static size_t skip_string(const uint8_t *b, size_t i, size_t n)
 	return n;
 }
 
+/* The key characters of MeshCore's ConfigSerializer. Its keys carry no quotes. */
+static bool is_key_char(uint8_t c)
+{
+	return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+}
+
 /* Index after the value starting at b[i], or n on error. */
 static size_t skip_value(const uint8_t *b, size_t i, size_t n)
 {
@@ -83,13 +89,14 @@ static int find_member(const uint8_t *b, size_t n, size_t obj, const char *name,
 	int found = 0;
 
 	while (i < n && b[i] != '}') {
-		if (b[i] != '"') {
-			return -1;
-		}
 		size_t ks = i;
-		size_t ke = skip_string(b, i, n);
 
-		if (ke >= n) {
+		while (i < n && is_key_char(b[i])) {
+			i++;
+		}
+		size_t ke = i;
+
+		if (ke == ks || ke >= n) {
 			return -1;
 		}
 		i = skip_ws(b, ke, n);
@@ -103,7 +110,7 @@ static int find_member(const uint8_t *b, size_t n, size_t obj, const char *name,
 		if (ve >= n) {
 			return -1;
 		}
-		if (!found && ke - ks == klen + 2 && memcmp(b + ks + 1, name, klen) == 0) {
+		if (!found && ke - ks == klen && memcmp(b + ks, name, klen) == 0) {
 			s->key = ks;
 			s->val = vs;
 			s->end = ve;
@@ -196,7 +203,7 @@ int prefs_json_patch(uint8_t *b, size_t n, size_t cap)
 			if (ri == 1) {
 				n = splice(b, n, in.val, in.end, tmp);
 			} else {
-				snprintf(tmp, sizeof(tmp), "\"int\":%lu,", period);
+				snprintf(tmp, sizeof(tmp), "int:%lu,", period);
 				size_t at = skip_ws(b, gps.val + 1, n);
 
 				/* "{}" : no trailing comma */
@@ -238,8 +245,8 @@ int prefs_json_patch(uint8_t *b, size_t n, size_t cap)
 			k--;
 		}
 		empty = k == root + 1;
-		n = splice(b, n, k, k, empty ? "\"zc\":{\"gps_set\":1,\"pwr_sav_set\":1}"
-					      : ",\"zc\":{\"gps_set\":1,\"pwr_sav_set\":1}");
+		n = splice(b, n, k, k, empty ? "zc:{gps_set:1,pwr_sav_set:1}"
+					      : ",zc:{gps_set:1,pwr_sav_set:1}");
 	}
 	return (int)n;
 }

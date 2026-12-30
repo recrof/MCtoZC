@@ -42,13 +42,14 @@ key every 10 s as a `set prv.key <hex>` line: copy it, and after flashing ZephCo
 console to restore the identity. It is printed only on this failure path.
 
 **GPS settings.** MeshCore's `gps.int` is its sensor poll rate (0 on a repeater), but ZephCore reads
-`gps.int` as the duty interval where 0 means always on; and a `prefs.json` without `"zc":{"gps_set":1}` makes
+`gps.int` as the duty interval where 0 means always on; and a `prefs.json` without `zc:{gps_set:1}` makes
 ZephCore force the GPS on whatever `gps.en` says. The migrator therefore sets `gps.int` to MeshCore's
 `gps.period` when that is above 0 and otherwise removes `gps.int` (ZephCore then keeps its 48 h repeater default),
-and adds `"zc":{"gps_set":1,"pwr_sav_set":1}` so `gps.en` and the power-saving setting are kept as stored.
+and adds `zc:{gps_set:1,pwr_sav_set:1}` so `gps.en` and the power-saving setting are kept as stored.
 A MeshCore node with the GPS on and `period` 0 (continuous) therefore gets the 48 h duty, never an accidental 0.
 
-If no MeshCore identity is found, **nothing is erased**; the board drops to UF2 DFU so you can reflash.
+If no MeshCore identity is found, **nothing is erased**; the board drops to DFU so you can reflash: UF2 with a USB host
+connected, otherwise OTA, so a node out of reach can still be flashed over the air.
 The same happens on a MeshCore **companion** (any of `/contacts3`, `/channels2`, `/adv_blobs`,
 `/new_prefs`, or the companion key `"man_add"` in `prefs.json`): its contacts and channels have no
 place in a repeater volume. A room server migrates like a repeater (identity, prefs, ACL; MeshCore
@@ -73,8 +74,8 @@ renamed `lfs_`→`lfs1_` so it coexists with Zephyr's v2, malloc mapped to libc 
 
 ## Tested
 
-- **SoftDevice v7:** run on real hardware (XIAO nRF52840) over MeshCore 1.18.0; the config migrated correctly.
-- **SoftDevice v6:** built and flash-map identical in structure, but **not run on hardware**. It is expected to
-  work the same (only the app start, 0x26000 vs 0x27000, differs), but that is unconfirmed.
+- **SoftDevice v7:** run on real hardware (XIAO nRF52840, SenseCAP Solar P1) over MeshCore 1.18.0 and 1.19.0; the config
+  migrated correctly.
+- **SoftDevice v6:** run on real hardware (RAK4631) over MeshCore 1.19.0; the config migrated correctly.
 - The littlefs v1 reader is also checked under QEMU (`tests/`).
 - The DFU hand-off (`GPREGRET=0xA8`) is the same mechanism as ZephCore's `zephcore_ble_dfu_request()`.

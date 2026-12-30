@@ -15,7 +15,8 @@
  *   5. reboot into the bootloader's BLE OTA DFU mode, ready for the ZephCore zip
  *
  * Nothing is erased unless step 1 produced an identity. If it did not, flash is left
- * as found and the node drops into UF2 DFU so MeshCore can be flashed back.
+ * as found and the node goes to DFU so MeshCore can be flashed back: UF2 with a USB
+ * host connected, else OTA.
  *
  * File formats need no conversion: ZephCore's prefs.json is MeshCore's ConfigSerializer
  * format (unknown/missing keys keep defaults), _main.id is pub||prv in both, and the
@@ -501,6 +502,15 @@ static void print_private_key(void)
 	printk("\n");
 }
 
+/*
+ * True once a USB host has given us an address. VBUS alone is no proof of a host:
+ * solar boards can be powered through the USB port.
+ */
+static bool usb_host_present(void)
+{
+	return NRF_USBD->USBADDR != 0;
+}
+
 static void __noreturn reboot_into(uint8_t magic)
 {
 	nrf_power_gpregret_set(NRF_POWER, 0, magic);
@@ -523,9 +533,13 @@ int main(void)
 			goto dfu;
 		}
 		printk("\nNOTHING WAS CHANGED. Flash is exactly as it was found.\n");
-		printk("Rebooting into UF2 DFU so firmware can be flashed.\n");
+		/* Without a host the bootloader leaves UF2 DFU after 3 s and starts this
+		 * image again, for ever: a node nobody can reach over the air. */
+		bool host = usb_host_present();
+
+		printk("Rebooting into %s DFU so firmware can be flashed.\n", host ? "UF2" : "OTA");
 		k_msleep(4000);
-		reboot_into(DFU_MAGIC_UF2_RESET);
+		reboot_into(host ? DFU_MAGIC_UF2_RESET : DFU_MAGIC_OTA_RESET);
 	}
 
 	/* The copy in RAM is now the only complete one; retry the write, do not abandon it. */
