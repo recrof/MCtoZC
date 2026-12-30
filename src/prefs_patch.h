@@ -17,8 +17,11 @@
  *    MeshCore's duty setting is "gps.period". If that is above 0 it becomes
  *    gps.int, otherwise gps.int is removed so ZephCore keeps its 48 h default.
  *
- * buf holds len bytes of JSON, cap is its capacity. Returns the new length, or
- * -1 when the text is not a JSON object this code understands (buf is then
+ * The text is what ConfigSerializer writes in both firmwares: JSON with unquoted
+ * keys ({name:"R",gps:{en:1,int:0}}). Its reader rejects quoted keys.
+ *
+ * buf holds len bytes of it, cap is its capacity. Returns the new length, or
+ * -1 when the text is not an object this code understands (buf is then
  * unchanged).
  */
 int prefs_json_patch(uint8_t *buf, size_t len, size_t cap);

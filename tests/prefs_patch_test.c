@@ -6,7 +6,7 @@
 #include <string.h>
 #include "prefs_patch.h"
 
-#define ZC ",\"zc\":{\"gps_set\":1,\"pwr_sav_set\":1}"
+#define ZC ",zc:{gps_set:1,pwr_sav_set:1}"
 static int fails;
 
 static void check(const char *name, const char *in, const char *want)
@@ -46,37 +46,37 @@ int main(void)
 {
 	/* what MeshCore writes on a repeater that never touched the GPS */
 	check("meshcore-default",
-	      "{\"name\":\"R\",\"gps\":{\"en\":0,\"int\":0,\"period\":0,\"adv_loc\":1,\"ffix\":-1},\"power\":{\"adc_mult\":0.000}}",
-	      "{\"name\":\"R\",\"gps\":{\"en\":0,\"period\":0,\"adv_loc\":1,\"ffix\":-1},\"power\":{\"adc_mult\":0.000}" ZC "}");
+	      "{name:\"R\",gps:{en:0,int:0,period:0,adv_loc:1,ffix:-1},power:{adc_mult:0.000}}",
+	      "{name:\"R\",gps:{en:0,period:0,adv_loc:1,ffix:-1},power:{adc_mult:0.000}" ZC "}");
 	check("period-copied",
-	      "{\"gps\":{\"en\":1,\"int\":0,\"period\":3600,\"adv_loc\":1}}",
-	      "{\"gps\":{\"en\":1,\"int\":3600,\"period\":3600,\"adv_loc\":1}" ZC "}");
+	      "{gps:{en:1,int:0,period:3600,adv_loc:1}}",
+	      "{gps:{en:1,int:3600,period:3600,adv_loc:1}" ZC "}");
 	check("period-longer-than-int",
-	      "{\"gps\":{\"int\":5,\"period\":86400}}",
-	      "{\"gps\":{\"int\":86400,\"period\":86400}" ZC "}");
+	      "{gps:{int:5,period:86400}}",
+	      "{gps:{int:86400,period:86400}" ZC "}");
 	check("int-absent-period-set",
-	      "{\"gps\":{\"en\":1,\"period\":600}}",
-	      "{\"gps\":{\"int\":600,\"en\":1,\"period\":600}" ZC "}");
+	      "{gps:{en:1,period:600}}",
+	      "{gps:{int:600,en:1,period:600}" ZC "}");
 	check("int-last-member-dropped",
-	      "{\"gps\":{\"en\":0,\"int\":0}}",
-	      "{\"gps\":{\"en\":0}" ZC "}");
+	      "{gps:{en:0,int:0}}",
+	      "{gps:{en:0}" ZC "}");
 	check("int-only-member-dropped",
-	      "{\"gps\":{\"int\":0}}",
-	      "{\"gps\":{}" ZC "}");
+	      "{gps:{int:0}}",
+	      "{gps:{}" ZC "}");
 	check("int-first-dropped-with-spaces",
-	      "{ \"gps\" : { \"int\" : 0 , \"period\" : 0 } }",
-	      "{ \"gps\" : { \"period\" : 0 }" ZC " }");
-	check("no-gps-object", "{\"name\":\"R\"}", "{\"name\":\"R\"" ZC "}");
-	check("empty-object", "{}", "{\"zc\":{\"gps_set\":1,\"pwr_sav_set\":1}}");
+	      "{ gps : { int : 0 , period : 0 } }",
+	      "{ gps : { period : 0 }" ZC " }");
+	check("no-gps-object", "{name:\"R\"}", "{name:\"R\"" ZC "}");
+	check("empty-object", "{}", "{zc:{gps_set:1,pwr_sav_set:1}}");
 	check("int-in-string-untouched",
-	      "{\"owner\":\"a \\\"int\\\":0, \\\"gps\\\":{} x\",\"gps\":{\"int\":0,\"en\":1}}",
-	      "{\"owner\":\"a \\\"int\\\":0, \\\"gps\\\":{} x\",\"gps\":{\"en\":1}" ZC "}");
+	      "{owner:\"a \\\"int\\\":0, \\\"gps\\\":{} x\",gps:{int:0,en:1}}",
+	      "{owner:\"a \\\"int\\\":0, \\\"gps\\\":{} x\",gps:{en:1}" ZC "}");
 	check("existing-zc-left-alone",
-	      "{\"gps\":{\"int\":0},\"zc\":{\"gps_set\":0}}",
-	      "{\"gps\":{},\"zc\":{\"gps_set\":0}}");
+	      "{gps:{int:0},zc:{gps_set:0}}",
+	      "{gps:{},zc:{gps_set:0}}");
 	check("not-json", "hello", NULL);
 	check("array", "[1,2]", NULL);
-	check("truncated", "{\"gps\":{\"int\":0", NULL);
+	check("truncated", "{gps:{int:0", NULL);
 
 	if (fails) {
 		printf("FAILED: %d\n", fails);
