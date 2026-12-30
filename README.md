@@ -74,8 +74,8 @@ renamed `lfs_`→`lfs1_` so it coexists with Zephyr's v2, malloc mapped to libc 
 
 ## Tested
 
-- **SoftDevice v7:** run on real hardware (XIAO nRF52840) over MeshCore 1.18.0; the config migrated correctly.
-- **SoftDevice v6:** built and flash-map identical in structure, but **not run on hardware**. It is expected to
-  work the same (only the app start, 0x26000 vs 0x27000, differs), but that is unconfirmed.
+- **SoftDevice v7:** run on real hardware (XIAO nRF52840, SenseCAP Solar P1) over MeshCore 1.18.0 and 1.19.0; the config
+  migrated correctly.
+- **SoftDevice v6:** run on real hardware (RAK4631) over MeshCore 1.19.0; the config migrated correctly.
 - The littlefs v1 reader is also checked under QEMU (`tests/`).
 - The DFU hand-off (`GPREGRET=0xA8`) is the same mechanism as ZephCore's `zephcore_ble_dfu_request()`.
