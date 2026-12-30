@@ -51,7 +51,7 @@ A MeshCore node with the GPS on and `period` 0 (continuous) therefore gets the 4
 If no MeshCore identity is found, **nothing is erased**; the board drops to DFU so you can reflash: UF2 with a USB host
 connected, otherwise OTA, so a node out of reach can still be flashed over the air.
 The same happens on a MeshCore **companion** (any of `/contacts3`, `/channels2`, `/adv_blobs`,
-`/new_prefs`, or the companion key `"man_add"` in `prefs.json`): its contacts and channels have no
+`/new_prefs`, or the companion key `man_add` in `prefs.json`): its contacts and channels have no
 place in a repeater volume. A room server migrates like a repeater (identity, prefs, ACL; MeshCore
 keeps its posts in RAM only); flash ZephCore's room-server `.zip` afterwards.
 If a ZephCore repeater volume is already present it just enables DFU.

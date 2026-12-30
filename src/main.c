@@ -211,7 +211,8 @@ static bool blank_or_zero(const uint8_t *p, size_t n)
  * A MeshCore companion also keeps /_main.id and /prefs.json at the root, so
  * those do not tell it apart. Its own files do, while they are on this volume;
  * on boards with QSPI flash it moves contacts, channels and blobs there, and
- * then only its prefs.json key "man_add" (manual contact add) remains.
+ * then only its prefs.json key man_add (manual contact add) remains.
+ * ConfigSerializer writes keys without quotes: {...,man_add:0,...}
  */
 static const char *const companion_files[] = {
 	"/contacts3", "/channels2", "/adv_blobs", "/new_prefs",
@@ -271,8 +272,8 @@ static int snapshot_meshcore(void)
 		return err;
 	}
 	if (!companion && items[IT_PREFS].found &&
-	    contains(items[IT_PREFS].buf, items[IT_PREFS].len, "\"man_add\"")) {
-		printk("  prefs.json has the companion key \"man_add\".\n");
+	    contains(items[IT_PREFS].buf, items[IT_PREFS].len, "man_add:")) {
+		printk("  prefs.json has the companion key man_add.\n");
 		companion = true;
 	}
 	if (companion) {
