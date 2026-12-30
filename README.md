@@ -48,7 +48,8 @@ ZephCore force the GPS on whatever `gps.en` says. The migrator therefore sets `g
 and adds `zc:{gps_set:1,pwr_sav_set:1}` so `gps.en` and the power-saving setting are kept as stored.
 A MeshCore node with the GPS on and `period` 0 (continuous) therefore gets the 48 h duty, never an accidental 0.
 
-If no MeshCore identity is found, **nothing is erased**; the board drops to UF2 DFU so you can reflash.
+If no MeshCore identity is found, **nothing is erased**; the board drops to DFU so you can reflash: UF2 with a USB host
+connected, otherwise OTA, so a node out of reach can still be flashed over the air.
 The same happens on a MeshCore **companion** (any of `/contacts3`, `/channels2`, `/adv_blobs`,
 `/new_prefs`, or the companion key `"man_add"` in `prefs.json`): its contacts and channels have no
 place in a repeater volume. A room server migrates like a repeater (identity, prefs, ACL; MeshCore
